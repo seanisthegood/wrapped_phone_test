@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunday All-Play · Season Stats</title><style>
+/* Edit these theme colors to customize the dashboard. */
+:root { --page:#17181c; --panel:#222329; --header:#2c2d35; --border:#3a3b44; --text:#f1f1f4; --secondary:#b9bac5; --accent:#d9d9e5; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:14px system-ui,sans-serif}
+main{max-width:1420px;margin:auto;padding:22px 20px}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px;margin:8px 0}
+h2{font-size:19px;margin:0}
+p,.note{color:var(--secondary);line-height:1.5}
+main>p{margin:8px 0}
+.eyebrow{color:var(--secondary);font-size:11px;letter-spacing:1.5px}
+.controls,.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.controls{margin:16px 0;justify-content:flex-start}
+#mode{font-size:12px;line-height:1.4;white-space:normal;max-width:420px;margin-left:8px}
+button,select{font:inherit;padding:8px 12px;border:1px solid #565761;border-radius:7px;background:#33343d;color:var(--text);cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);color:#202127}
+button:focus-visible,select:focus-visible,td:focus-visible{outline:3px solid #c4bdff;outline-offset:-3px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card,section{background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.card{padding:13px 16px}.card small{color:var(--secondary)}
+.card strong{display:block;font-size:20px;margin:5px 0}
+section{margin-top:16px;overflow:hidden}.head{padding:13px 16px}
+.note{font-size:12px;margin-top:4px}
+.scroll{overflow:auto;max-height:760px}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:right}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;background:var(--header);position:sticky;top:0;z-index:2;color:#d4d3df}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;font-weight:600}
+th:first-child{z-index:3;background:var(--header)}
+#standings{table-layout:fixed;min-width:740px}
+#standings th:first-child{width:240px}
+#standings td:first-child{white-space:normal;overflow-wrap:anywhere}
+.matrix{width:max-content;min-width:100%;font-size:12px}
+.matrix td,.matrix th{text-align:center;width:96px;min-width:96px;max-width:96px;padding:8px 6px;border-right:1px solid var(--border)}
+.matrix th{white-space:normal;text-transform:none;letter-spacing:0;font-size:11px;line-height:1.25;vertical-align:bottom;overflow-wrap:anywhere}
+.matrix td:first-child,.matrix th:first-child{text-align:left;width:170px;min-width:170px;max-width:170px;white-space:normal}
+.matrix small{display:block;color:var(--secondary);font-weight:400;margin-top:4px;font-size:11px}
+.matrix .total{background:#35343f;font-weight:bold;width:68px;min-width:68px;max-width:68px}
+.win{background:#245335;color:#c2f0ac}.loss{background:#4e2d2a;color:#ffc7b6}.tie{background:#524c24;color:#fff0ac}.muted{color:#96949f}
+.rank{color:#aaa8b7;margin-right:7px;font-size:11px}
+.legend{padding:9px 16px;font-size:12px;color:var(--secondary);line-height:1.5}
+details{margin:16px 0;color:var(--secondary);font-size:13px;line-height:1.6}summary{cursor:pointer}footer{display:flex;gap:10px;flex-wrap:wrap}
+#detail:empty{display:none}
+@media(max-width:650px){main{padding:16px 10px}.cards{grid-template-columns:1fr;gap:6px}.card{padding:10px 13px}.card strong{font-size:18px;margin:4px 0}.head{padding:12px}.matrix td:first-child,.matrix th:first-child{width:140px;min-width:140px;max-width:140px}#standings th:first-child{width:190px}.note{max-width:330px}}
+/* Sort buttons fill each column heading for easy mouse and keyboard access. */
+#standings th{padding:0}
+#standings th button{display:block;width:100%;border:0;border-radius:0;background:transparent;color:inherit;text-align:right;padding:11px 12px;font:inherit;text-transform:inherit;letter-spacing:inherit;white-space:nowrap}
+#standings th:first-child button{text-align:left}
+#standings th button:hover{background:#41424e}
+#standings th[aria-sort]:not([aria-sort="none"]) button{color:#fff;background:#383944}
+#standings th button span{margin-left:3px;color:#c3bddb}
+
+/* SPORTS SECTION EDITION — paper, ink, and a little sideline nonsense. */
+:root{--page:#e5dfd0;--panel:#f7f1e3;--header:#e9e1ce;--border:#c9bfaa;--text:#24241f;--secondary:#625d51;--accent:#24241f}
+body{background:var(--page);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+main{max-width:1240px;padding:22px 26px 40px;background:var(--panel);min-height:100vh;border-left:1px solid #c9bfaa;border-right:1px solid #c9bfaa}
+.edition{display:flex;justify-content:space-between;font:10px 'Courier New',monospace;letter-spacing:1px;border-bottom:1px solid #24241f;padding-bottom:9px}
+.nameplate{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0 10px}.nameplate h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,5.5vw,68px);letter-spacing:-3px;line-height:1;margin:8px 0 10px}.nameplate p{font:italic 17px Georgia,serif;margin:0;color:#555044}.eyebrow{font:9px 'Courier New',monospace;letter-spacing:1.5px;color:#645d4e}.doodle{width:170px;flex-shrink:0;color:#302d25;transform:rotate(-7deg)}
+.ticker{border-top:4px double #24241f;border-bottom:1px solid #24241f;display:flex;gap:16px;padding:9px 0;font:11px Georgia,serif;align-items:center}.ticker b{font:11px 'Courier New',monospace;color:#993f2c}.price{margin-left:auto;font:9px 'Courier New',monospace}
+button,select{background:#f7f1e3;color:#24241f;border:1px solid #928875;border-radius:2px;font-size:12px}button:hover{background:#e9e1ce}button[aria-pressed=true]{background:#24241f;color:#fff8e9}button:focus-visible,select:focus-visible,td:focus-visible{outline-color:#975b30}
+.controls{margin:13px 0}.controls #mode{margin-left:10px;font-size:14px;line-height:1.5;max-width:420px;color:#fff}.cards{gap:0;border-top:1px solid #24241f;border-bottom:3px double #24241f}.card{border:0;border-radius:0;background:transparent;padding:13px 16px;border-right:1px solid #c9bfaa}.card:first-child{padding-left:0}.card:last-child{border-right:0}.card small{font-size:11px;color:#625d51}.card>small:first-child{font:bold 9px 'Courier New',monospace;letter-spacing:1px;color:#943e2c}.card strong{font:bold 22px Georgia,serif}
+section{border:0;border-radius:0;margin-top:22px;background:transparent;overflow:visible}.head{padding:0 0 10px;align-items:end;border-bottom:2px solid #24241f}h2{font:bold 27px Georgia,serif;letter-spacing:-1px}.note{color:#625d51;font-size:11px}.scroll{max-height:760px;border-bottom:1px solid #24241f}
+th{color:#504a3e;background:#e9e1ce}td:first-child{background:#f7f1e3}th:first-child{background:#e9e1ce}th,td{border-color:#c9bfaa;padding:7px 10px}#standings{table-layout:auto;min-width:710px;width:100%;font-size:12px}#standings th:first-child{width:195px}#standings td:first-child{max-width:195px}#standings th button{font-size:10px;padding:10px 8px;color:#504a3e}#standings th button:hover{background:#d9cfb9}#standings th[aria-sort]:not([aria-sort="none"]) button{color:#24241f;background:#ded3bc}#standings th button span{color:#8e442d}.rank{color:#867a64}
+#standings tbody tr:nth-child(even) td{background:#efe8d9}.matrix .total{background:#e4dac4;color:#24241f}.matrix small{color:#625d51}.matrix td:first-child,.matrix th:first-child{width:150px;min-width:150px;max-width:150px}.matrix td,.matrix th{border-color:#d1c7b2}.matrix td.win{background:#dce5cb;color:#2f4d28}.matrix td.loss{background:#edd6cd;color:#843d2b}.matrix td.tie{background:#eee2b8;color:#67551e}.matrix td.muted{background:#e7e1d5;color:#8a816e}.legend{color:#625d51;padding:9px 0}.viewbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.viewbuttons{display:flex;gap:5px}.viewbar label{font-size:12px}#teamPicker{max-width:235px}#teamResults[hidden],#fullMatrix[hidden],#teamPickerLabel[hidden]{display:none}.team-summary{padding:14px 0;border-bottom:1px solid #24241f;display:flex;justify-content:space-between;gap:14px;align-items:center}.team-summary h3{font:bold 24px Georgia,serif;margin:0 0 4px}.team-summary strong{font:bold 26px Georgia,serif;white-space:nowrap}.opponent{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #d2c8b5;font-size:13px}.opponent small{color:#625d51;font-size:11px}.result{font:bold 12px 'Courier New',monospace;min-width:46px;text-align:center;padding:5px}.result.win{background:#dce5cb;color:#2f4d28}.result.loss{background:#edd6cd;color:#843d2b}.result.tie{background:#eee2b8;color:#67551e}.result.muted{background:#e7e1d5;color:#786e5c}details{border-top:3px double #24241f;padding-top:12px;color:#625d51}footer{padding-top:6px}
+@media(max-width:650px){main{padding:14px 12px 28px;border:0}.edition{font-size:8px;letter-spacing:0}.nameplate{gap:5px;padding:13px 0}.nameplate h1{font-size:37px;letter-spacing:-2px}.nameplate p{font-size:14px}.eyebrow{font-size:7px;letter-spacing:.6px}.doodle{width:82px}.price{display:none}.ticker{font-size:10px;gap:9px}.ticker b{font-size:10px;white-space:nowrap}.cards{grid-template-columns:1fr}.card,.card:first-child{padding:9px 0;border-right:0;border-bottom:1px solid #c9bfaa;display:grid;grid-template-columns:110px 1fr;gap:3px 10px;align-items:center}.card:last-child{border-bottom:0}.card strong{font-size:18px;margin:0}.card>small:last-child{grid-column:2;font-size:10px}.card>small:first-child{grid-row:1/3;font-size:9px;line-height:1.4}.head{gap:6px}h2{font-size:25px}.head>.note{font-size:10px}#standings{min-width:0;table-layout:fixed;font-size:11px}#standings th:first-child{width:40%}#standings th:nth-child(2),#standings th:nth-child(3),#standings th:nth-child(4){width:20%}#standings th:nth-child(n+5),#standings td:nth-child(n+5){display:none}#standings th button{white-space:normal;padding:10px 4px;font-size:9px}#standings td{padding:8px 4px}#standings .rank{margin-right:4px;font-size:9px}.controls{gap:6px}.controls .note{width:100%;margin:0}.viewbar{flex-wrap:wrap}.viewbar label{width:100%;display:flex;align-items:center;gap:8px}#teamPicker{max-width:none;width:100%;padding:10px}.team-summary h3{font-size:21px}.team-summary strong{font-size:23px}.opponent{gap:10px}.matrix td:first-child,.matrix th:first-child{width:130px;min-width:130px;max-width:130px}}
+
+/* RETRO FOOTBALL THEME
+   Change these colors to customize the game-screen look.
+   Stats and body text use readable monospace; no external fonts needed. */
+:root{--page:#050e35;--panel:#10277b;--header:#16358f;--border:#829bdf;--text:#ffffff;--secondary:#c5d4ff;--accent:#ffe46b}
+body{background:var(--page);color:var(--text);font-family:Consolas,'Courier New',monospace}
+main{max-width:1240px;padding:24px 24px 36px;background:var(--panel);border:4px solid #294ab1;box-shadow:0 0 0 2px #050e35;min-height:100vh}
+.edition{border-bottom:2px solid #829bdf;color:#b7caff;font:11px Consolas,monospace;letter-spacing:1px;padding-bottom:12px}
+.nameplate{padding:23px 0 20px;gap:18px}.nameplate h1{color:white;font-family:Consolas,'Courier New',monospace;font-size:clamp(30px,5.1vw,60px);font-weight:900;text-transform:uppercase;letter-spacing:-2px;line-height:1.06;text-shadow:3px 3px 0 #040c39;margin:10px 0}.eyebrow{font: bold 11px Consolas,monospace;letter-spacing:2px;color:#53e1ff}.nameplate p{font:13px Consolas,monospace;color:#c5d4ff}.doodle{display:none}
+.pixel-helmet{width:124px;height:112px;flex-shrink:0;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 #050e35)}
+header .nameplate h{display:block;font: bold 18px/1.5 Consolas,monospace;color:#fff;margin:8px 0}
+header .nameplate h4,header .nameplate h4 b{color:#ffe46b}
+.ticker{border-top:3px solid white;border-bottom:3px solid white;padding:10px 0;gap:16px;font:12px Consolas,monospace}.ticker b{color:#ffe46b;font:bold 12px Consolas,monospace}.ticker .price{font:10px Consolas,monospace;color:#55e1ff}.ticker span{color:white}
+.controls{padding:14px 0;margin:0;gap:8px}button,select{border:2px solid #819be0;border-radius:0;background:#0b1a60;color:white;font:12px Consolas,monospace;padding:9px 12px;box-shadow:2px 2px 0 #050e35}button:hover,select:hover{background:#2548a9}button[aria-pressed=true]{background:#ffe46b;border-color:#ffe46b;color:#08164f}button:focus-visible,select:focus-visible,td:focus-visible{outline:3px solid #ff75bd;outline-offset:2px}.note{color:#c5d4ff;font:11px/1.5 Consolas,monospace}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #819be0;gap:0;background:#0b1d67}.card,.card:first-child{padding:15px 16px;border-right:2px solid #819be0;border-bottom:0;display:block}.card:last-child{border-right:0}.card>small:first-child{font:bold 11px Consolas,monospace;letter-spacing:.5px;color:#53e1ff}.card strong{font:bold 21px/1.15 Consolas,monospace;color:#ffe46b;margin:9px 0}.card small{color:#c5d4ff;font:11px/1.5 Consolas,monospace}
+section{margin-top:25px}.head{border-bottom:0;padding:0 0 10px;align-items:center}.head h2{font:bold 24px Consolas,monospace;letter-spacing:0;text-transform:uppercase;color:white}.head h2::before{content:'▸ ';color:#ffe46b}.head label{font:12px Consolas,monospace;color:#53e1ff}.scroll{border:2px solid #819be0;scrollbar-color:#829bdf #0b1a60}
+table{font-family:Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums}th{background:#0a1a5b;color:#53e1ff}th:first-child{background:#0a1a5b}td:first-child{background:#10277b}th,td{border-color:#3452a4}#standings{font-size:13px;min-width:710px}#standings th:first-child{width:195px}#standings td:first-child{max-width:195px}#standings td{padding:9px 10px}#standings th button{background:#0a1a5b;color:#53e1ff;font: bold 11px Consolas,monospace;box-shadow:none;padding:12px 8px}#standings th button:hover{background:#2548a9}#standings th[aria-sort]:not([aria-sort="none"]) button{background:#233e93;color:#ffe46b}#standings th button span{color:#ffe46b}#standings tbody tr:nth-child(even) td{background:#142e85}#standings tbody tr:hover td{background:#29469b}.rank{color:#ff8ac7}#standings tbody tr:first-child td:first-child{color:#ffe46b}
+.matrix th{font:bold 11px/1.3 Consolas,monospace;color:#53e1ff}.matrix td,.matrix th{border-color:#3452a4}.matrix td:first-child,.matrix th:first-child{width:150px;min-width:150px;max-width:150px}.matrix small{color:#c5d4ff;font:11px/1.3 Consolas,monospace}.matrix .total{background:#203b92;color:#ffe46b}.matrix td.win{background:#124e61;color:#9bffc8}.matrix td.loss{background:#4e285f;color:#ffc1e1}.matrix td.tie{background:#5c501f;color:#fff3a0}.matrix td.muted{background:#0a1a5b;color:#6e89cc}.legend{color:#c5d4ff;font:11px/1.6 Consolas,monospace;padding:10px 0}
+.viewbar label{color:#53e1ff}.team-summary{border:2px solid #819be0;padding:16px;background:#0b1d67}.team-summary h3{font:bold 23px Consolas,monospace;color:#ffe46b}.team-summary strong{font:bold 28px Consolas,monospace;color:white}.team-summary small{color:#c5d4ff}.opponent{padding:12px 10px;border-color:#3452a4;font:13px Consolas,monospace}.opponent small{color:#c5d4ff}.result{font:bold 13px Consolas,monospace}.result.win{background:#124e61;color:#9bffc8}.result.loss{background:#4e285f;color:#ffc1e1}.result.tie{background:#5c501f;color:#fff3a0}.result.muted{background:#0a1a5b;color:#829bdf}details{border-top:2px solid #819be0;padding-top:15px;color:#c5d4ff;font:12px/1.6 Consolas,monospace}summary{color:#53e1ff}footer{gap:10px}#notice,#loadStatus{color:#ffe46b}#loadStatus:empty{display:none}
+@media(max-width:650px){main{padding:14px 10px 26px;border:0;border-top:4px solid #294ab1}.edition{font-size:9px;letter-spacing:0}.nameplate{padding:18px 0;gap:8px}.nameplate h1{font-size:34px;letter-spacing:-1.5px;text-shadow:2px 2px #040c39}.nameplate p{font-size:11px}.eyebrow{font-size:9px;letter-spacing:1px}.pixel-helmet{width:66px;height:66px}.ticker{font-size:10px;gap:9px}.ticker b{font-size:10px}.ticker .price{display:none}.cards{grid-template-columns:1fr}.card,.card:first-child{display:grid;grid-template-columns:105px 1fr;gap:4px 10px;padding:11px 12px;border-right:0;border-bottom:1px solid #3452a4}.card:last-child{border-bottom:0}.card>small:first-child{font-size:10px;grid-row:1/3}.card strong{font-size:17px;margin:0}.card>small:last-child{grid-column:2;font-size:10px}.head h2{font-size:21px}.head .note{font-size:10px}#standings{min-width:0;font-size:11px}#standings th:first-child{width:40%}#standings th button{padding:10px 4px;font-size:9px}#standings td{padding:9px 4px}.team-summary{padding:12px}.team-summary h3{font-size:20px}.team-summary strong{font-size:24px}.opponent{font-size:12px;gap:8px}.matrix td:first-child,.matrix th:first-child{width:130px;min-width:130px;max-width:130px}}
+
+/* SCOREBOARD TYPE — larger results and season standings. */
+#standings{font-size:16px;font-weight:700;letter-spacing:.2px}
+#standings td{padding:11px 10px}
+#standings th button{font-size:12px;font-weight:900;padding:13px 8px}
+#standings .rank{font-size:12px;font-weight:400}
+.matrix td[data-a]{font-family:Consolas,'Courier New',monospace;font-size:24px;font-weight:900;line-height:1.2;letter-spacing:1px;text-shadow:2px 2px 0 rgba(0,0,0,.4);padding:12px 6px}
+/* Cumulative cells contain full records, so use a more compact size. */
+.matrix.season-matrix td[data-a]{font-size:18px;letter-spacing:0}
+.matrix .total{font-size:16px;font-weight:900}
+.matrix td:first-child{font-size:13px;font-weight:700}
+@media(max-width:650px){
+  #standings{font-size:13px;letter-spacing:0}
+  #standings td{padding:11px 4px}
+  #standings th button{font-size:10px;padding:11px 4px}
+  #standings .rank{font-size:10px}
+  .matrix td[data-a]{font-size:23px}
+  .matrix.season-matrix td[data-a]{font-size:17px}
+}
+
+/* FIELD BANNER — viewport shows only the retro half of the supplied image. */
+.field-banner{position:relative;height:180px;margin:18px 0 4px;border:1px solid #d0dcff;overflow:hidden;background:#008000}
+.field-banner svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.field-banner>span{position:absolute;bottom:10px;left:12px;background:#081756;color:#ffe46b;padding:6px 9px;border:1px solid #d0dcff;font:bold 12px Consolas,monospace;letter-spacing:1px}
+/* Thin game-stat frames, with section titles breaking the top rule. */
+section{border:1px solid #c1caf1;border-radius:2px;padding:14px 12px 0;margin-top:30px}
+.head{align-items:start;padding-bottom:10px}
+.head h2{display:table;background:var(--panel);padding:0 7px;margin:-27px 0 8px -5px;color:#53e1ff;font-size:21px}
+.head h2::before{content:none}
+.head>.note,.head>label{background:var(--panel)}
+.scroll{border:0;border-top:1px solid #8090cc;border-bottom:0}
+.cards{border:1px solid #c1caf1;border-radius:2px}.card,.card:first-child{border-right:1px solid #8090cc}
+.card:last-child{border-right:0}
+#standings th button{background:var(--panel)}#standings th:first-child{background:var(--panel)}
+#standings th, #standings td{border-bottom:1px solid #354c9b}
+.matrix td,.matrix th{border-right:1px solid #8090cc;border-bottom:1px solid #8090cc}
+.matrix tr:last-child td{border-bottom:0}.matrix td:last-child,.matrix th:last-child{border-right:0}
+.team-summary{border:1px solid #c1caf1;border-radius:2px}
+@media(max-width:650px){.field-banner{height:135px;margin-top:12px}.field-banner>span{font-size:10px;bottom:7px;left:7px}section{padding:13px 7px 0;margin-top:28px}.head h2{font-size:19px;margin-top:-25px}.card,.card:first-child{border-right:0;border-bottom:1px solid #8090cc}.card:last-child{border-bottom:0}}
+
+/* LEAGUE CREST — replaces the helmet and field banner. */
+.league-logo{display:block;width:200px;height:auto;flex-shrink:0;object-fit:contain;margin-right: 150px;}
+@media(max-width:650px){.league-logo{width:86px}.nameplate{align-items:center}}
+
+/* Header copy and logo: desktop offset stays local to desktop. */
+.nameplate .header-description{font:bold 18px/1.5 Consolas,monospace;color:#fff;margin:8px 0}
+.nameplate .header-callout{font:bold 16px/1.5 Consolas,monospace;color:#ffe46b;margin:12px 0 0}
+@media(max-width:650px){
+  .nameplate{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:center}
+  .header-copy{display:contents}
+  .nameplate .eyebrow{grid-column:1/-1}
+  .nameplate h1{grid-column:1;grid-row:2;font-size:clamp(25px,6.5vw,34px);margin:4px 0;overflow-wrap:normal}
+  .nameplate .league-logo{grid-column:2;grid-row:2;width:76px;max-width:100%;margin:0;justify-self:end}
+  .nameplate .ticker,.nameplate .header-description,.nameplate .header-callout{grid-column:1/-1;margin:0}
+  .nameplate .header-description{font-size:14px;line-height:1.5}
+  .nameplate .header-callout{font-size:13px;line-height:1.5}
+}
+
+/* MOBILE MATRIX — full desktop labels and sizing stay unchanged. */
+.matrix-mobile{display:none}
+@media(max-width:650px){
+  .matrix .matrix-desktop{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .matrix .matrix-mobile{display:inline}
+  .matrix{font-size:11px;min-width:0}
+  .matrix td,.matrix th{width:44px;min-width:44px;max-width:44px;padding:8px 3px}
+  .matrix th{font-size:10px;line-height:1.25;overflow-wrap:normal}
+  .matrix th small{font-size:9px;letter-spacing:-.5px;white-space:normal;overflow-wrap:normal}
+  .matrix td[data-a]{font-size:18px;letter-spacing:0;padding:10px 3px}
+  .matrix td:first-child,.matrix th:first-child{width:112px;min-width:112px;max-width:112px;left:0;font-size:11px;padding:8px 5px;line-height:1.3}
+  .matrix td:first-child .rank{display:none}
+  .matrix td:first-child small{font-size:10px;line-height:1.3;margin-top:3px}
+  .matrix .total,.matrix .total-heading{position:sticky;left:112px;width:54px;min-width:54px;max-width:54px;background:#203b92;font-size:12px;z-index:1;border-right:2px solid #c1caf1}
+  .matrix .total-heading{top:0;font-size:9px;color:#53e1ff;z-index:3}
+  .matrix th:first-child{z-index:4}
+  .matrix.season-matrix td[data-a]{font-size:15px;letter-spacing:-.5px}
+  .matrix.season-matrix td:not(:first-child):not(.total),.matrix.season-matrix th:not(:first-child):not(.total-heading){width:52px;min-width:52px;max-width:52px}
+}
+
+/* Small team helmets are inline vectors, requiring no extra image files. */
+.team-helmet{width:24px;height:22px;flex-shrink:0;vertical-align:middle;display:inline-block;margin-right:6px}
+.team-name{display:inline-flex;align-items:center;gap:0;vertical-align:middle;max-width:100%}
+.team-name>span{min-width:0;overflow-wrap:anywhere}
+#standings td:first-child .team-name{max-width:calc(100% - 26px)}
+.team-summary h3 .team-helmet{width:32px;height:30px;margin-right:10px}
+.opponent>.team-name{min-width:0}
+.matrix .team-helmet{width:20px;height:19px;margin-right:4px}
+@media(max-width:650px){
+  #standings .team-helmet{width:20px;height:19px;margin-right:5px}
+  #standings td:first-child .team-name{max-width:calc(100% - 20px)}
+  .matrix .team-helmet{display:none}
+  .opponent .team-helmet{width:20px;height:19px;margin-right:5px}
+}
+</style></head><body><main><p id="loadStatus" role="status">Loading league data…</p><div id="dashboard" hidden><header class="masthead"><div class="edition"><span>★ ★ ★ SEASON STATS ★ ★ ★</span><span id="editionRange">2026 SEASON</span></div><div class="nameplate"><div class="header-copy"><div class="eyebrow">FANTASY FOOTBALL · ALL-PLAY LEAGUE</div><h1>The Sunday All-Play</h1><div class="ticker"></div><p class="header-description">Results of simulating if each team played every team each week</p><p class="header-callout"><b>This removes the "luck of the draw element" to wins and losses</b></p></div><img class="league-logo" src="../images/brooklyn-bowl.png" alt="Brooklyn Bowl football shield" width="1104" height="1424"></div></header><div class="controls"><button id="without" aria-pressed="false">Without byes</button><button id="with" aria-pressed="true">With byes</button><span id="mode" class="note">Bye scores count in points and all-play.</span></div><div id="cards" class="cards" aria-label="From the sports desk"></div><section><div class="head"><div><h2>Overall standings</h2><div class="note" id="standNote"></div></div><span class="note">Click a column heading to sort</span></div><div class="scroll"><table id="standings" aria-label="Overall standings"></table></div></section><section class="matchups"><div class="head"><div><h2 id="title">All-play matrix</h2><div class="note">Row team vs column opponent. Scroll sideways to see every matchup.</div></div><label>View <select id="week" aria-label="Select week or season cumulative"></select></label></div><div class="viewbar"><div class="viewbuttons"><button id="teamView" aria-pressed="false">One team</button><button id="matrixView" aria-pressed="true">Full matrix</button></div><label id="teamPickerLabel" hidden="">Follow <select id="teamPicker" aria-label="Choose team"></select></label></div><div id="teamResults" hidden=""></div><div id="fullMatrix"><div class="controls"><button type="button" id="matrixDirection" aria-label="Reverse all-play record order"></button></div><div class="scroll" tabindex="0" aria-label="Scrollable matchup matrix"><table class="matrix" id="matrix"></table></div><div class="legend">W = win · L = loss · T = tie · — = self or excluded bye.<br>Opponent headers show team names and scores. Select a cell for details.</div><div id="detail" class="legend" role="status" aria-live="polite"></div></div></section><details><summary>Sources &amp; calculation rules</summary><p>Scores load from data/every_team_weekly_scores.csv. Actual records and points against load from data/actual_standings.csv. Update both CSVs for the same reporting period. This is a snapshot, not a live league feed.</p><p>Without byes includes only rows marked Played. Bye teams are excluded as both row team and opponent. With byes includes every recorded score. Points for and weekly averages use the selected pool; actual records and points against remain unchanged. Bye scores are still shown in weekly row labels for reference.</p><p>All-play compares each eligible score with every other eligible score in the same week, excluding self. Equal scores count as ties. Season cells sum those weekly W–L–T results, rather than comparing total season points. Click any standings heading to sort; click again to reverse. Actual and all-play records sort by win rate (ties count as half a win). Equal values use points for, then team name. This is an analytical ranking, not an official league tiebreaker.</p><p>Schedule luck is actual wins minus expected wins. Each played week contributes the fraction of eligible opponents the team would have beaten, with ties worth half. Byes are excluded from this calculation in both views. Positive values indicate more wins than the scores would predict against a randomly drawn opponent.</p></details><footer><button id="csv">Download matrix CSV</button></footer><p id="notice" role="status"></p></div></main><script>const localCsv = {"./data/every_team_weekly_scores.csv": "Week,Team ID,Team Name,Score,Status\n1,15,Chris Hart Attack,166.96,Played\n1,3,Very Polite Boys,161.66,Played\n1,10,Daddy Fat Sacks,126.62,Bye\n1,13,Noah's Gold,146.1,Played\n1,7,East Palestine's Most Wanted,116.36,Played\n1,1,Bakers Bad Boys,122.68,Played\n1,9,Sean's Hart,159.7,Played\n1,11,CeeDeez Nuts,146.8,Played\n1,12,I\u2019ll OKLA-OWN-YA,139.08,Played\n1,5,Where Quarterbacks Go to Die,85.94,Played\n1,6,Sixty-Niners,93.06,Played\n1,14,Drake Maye,140.32,Played\n1,2,Wet Dawgs,131.72,Played\n2,15,Chris Hart Attack,104.22,Played\n2,3,Very Polite Boys,129.14,Played\n2,10,Daddy Fat Sacks,83.76,Played\n2,13,Noah's Gold,115.14,Played\n2,7,East Palestine's Most Wanted,120.38,Played\n2,1,Bakers Bad Boys,107.18,Played\n2,9,Sean's Hart,149.54,Played\n2,11,CeeDeez Nuts,157.46,Played\n2,12,I\u2019ll OKLA-OWN-YA,127.1,Played\n2,5,Where Quarterbacks Go to Die,139.04,Played\n2,6,Sixty-Niners,91.68,Bye\n2,14,Drake Maye,158.54,Played\n2,2,Wet Dawgs,169.28,Played\n3,15,Chris Hart Attack,140.04,Played\n3,3,Very Polite Boys,135.82,Played\n3,10,Daddy Fat Sacks,161.92,Played\n3,13,Noah's Gold,108.34,Played\n3,7,East Palestine's Most Wanted,105.84,Played\n3,1,Bakers Bad Boys,105.58,Bye\n3,9,Sean's Hart,167.32,Played\n3,11,CeeDeez Nuts,151.68,Played\n3,12,I\u2019ll OKLA-OWN-YA,141.1,Played\n3,5,Where Quarterbacks Go to Die,119.94,Played\n3,6,Sixty-Niners,115.1,Played\n3,14,Drake Maye,126.68,Played\n3,2,Wet Dawgs,148.24,Played\n4,15,Chris Hart Attack,145.72,Bye\n4,3,Very Polite Boys,147.6,Played\n4,10,Daddy Fat Sacks,150.76,Played\n4,13,Noah's Gold,146.44,Played\n4,7,East Palestine's Most Wanted,160.3,Played\n4,1,Bakers Bad Boys,133.98,Played\n4,9,Sean's Hart,135.84,Played\n4,11,CeeDeez Nuts,170.8,Played\n4,12,I\u2019ll OKLA-OWN-YA,156.72,Played\n4,5,Where Quarterbacks Go to Die,101.2,Played\n4,6,Sixty-Niners,104.08,Played\n4,14,Drake Maye,106.08,Played\n4,2,Wet Dawgs,133.16,Played\n5,15,Chris Hart Attack,186.82,Played\n5,3,Very Polite Boys,121.06,Played\n5,10,Daddy Fat Sacks,95.8,Played\n5,13,Noah's Gold,123.98,Played\n5,7,East Palestine's Most Wanted,127.14,Played\n5,1,Bakers Bad Boys,99.18,Played\n5,9,Sean's Hart,209.56,Bye\n5,11,CeeDeez Nuts,124.08,Played\n5,12,I\u2019ll OKLA-OWN-YA,108.86,Played\n5,5,Where Quarterbacks Go to Die,173.76,Played\n5,6,Sixty-Niners,102.4,Played\n5,14,Drake Maye,166.36,Played\n5,2,Wet Dawgs,136.22,Played\n6,15,Chris Hart Attack,114.92,Played\n6,3,Very Polite Boys,124.48,Played\n6,10,Daddy Fat Sacks,94.22,Played\n6,13,Noah's Gold,138.78,Played\n6,7,East Palestine's Most Wanted,123.64,Played\n6,1,Bakers Bad Boys,105.28,Played\n6,9,Sean's Hart,120.96,Played\n6,11,CeeDeez Nuts,124.44,Played\n6,12,I\u2019ll OKLA-OWN-YA,118.0,Played\n6,5,Where Quarterbacks Go to Die,98.68,Bye\n6,6,Sixty-Niners,95.46,Played\n6,14,Drake Maye,115.22,Played\n6,2,Wet Dawgs,143.24,Played\n7,15,Chris Hart Attack,146.2,Played\n7,3,Very Polite Boys,125.52,Played\n7,10,Daddy Fat Sacks,116.6,Played\n7,13,Noah's Gold,125.28,Bye\n7,7,East Palestine's Most Wanted,98.54,Played\n7,1,Bakers Bad Boys,120.24,Played\n7,9,Sean's Hart,127.6,Played\n7,11,CeeDeez Nuts,144.52,Played\n7,12,I\u2019ll OKLA-OWN-YA,93.9,Played\n7,5,Where Quarterbacks Go to Die,105.68,Played\n7,6,Sixty-Niners,111.24,Played\n7,14,Drake Maye,115.32,Played\n7,2,Wet Dawgs,91.68,Played\n8,15,Chris Hart Attack,154.76,Played\n8,3,Very Polite Boys,125.86,Played\n8,10,Daddy Fat Sacks,164.72,Played\n8,13,Noah's Gold,112.76,Played\n8,7,East Palestine's Most Wanted,118.16,Played\n8,1,Bakers Bad Boys,139.58,Played\n8,9,Sean's Hart,116.68,Played\n8,11,CeeDeez Nuts,116.88,Bye\n8,12,I\u2019ll OKLA-OWN-YA,88.38,Played\n8,5,Where Quarterbacks Go to Die,93.5,Played\n8,6,Sixty-Niners,122.46,Played\n8,14,Drake Maye,117.58,Played\n8,2,Wet Dawgs,160.46,Played\n9,15,Chris Hart Attack,143.02,Played\n9,3,Very Polite Boys,122.8,Played\n9,10,Daddy Fat Sacks,128.12,Played\n9,13,Noah's Gold,124.0,Played\n9,7,East Palestine's Most Wanted,118.54,Played\n9,1,Bakers Bad Boys,137.72,Played\n9,9,Sean's Hart,162.64,Played\n9,11,CeeDeez Nuts,146.2,Played\n9,12,I\u2019ll OKLA-OWN-YA,86.86,Played\n9,5,Where Quarterbacks Go to Die,75.08,Played\n9,6,Sixty-Niners,133.6,Played\n9,14,Drake Maye,110.26,Bye\n9,2,Wet Dawgs,147.58,Played\n10,15,Chris Hart Attack,90.72,Played\n10,3,Very Polite Boys,157.28,Played\n10,10,Daddy Fat Sacks,176.44,Played\n10,13,Noah's Gold,113.28,Played\n10,7,East Palestine's Most Wanted,97.62,Played\n10,1,Bakers Bad Boys,103.02,Played\n10,9,Sean's Hart,195.26,Played\n10,11,CeeDeez Nuts,158.12,Played\n10,12,I\u2019ll OKLA-OWN-YA,148.36,Played\n10,5,Where Quarterbacks Go to Die,145.22,Played\n10,6,Sixty-Niners,101.52,Played\n10,14,Drake Maye,103.64,Played\n10,2,Wet Dawgs,143.52,Bye\n11,15,Chris Hart Attack,126.34,Played\n11,3,Very Polite Boys,96.94,Played\n11,10,Daddy Fat Sacks,111.56,Played\n11,13,Noah's Gold,130.88,Played\n11,7,East Palestine's Most Wanted,121.9,Played\n11,1,Bakers Bad Boys,95.76,Played\n11,9,Sean's Hart,128.76,Played\n11,11,CeeDeez Nuts,170.8,Played\n11,12,I\u2019ll OKLA-OWN-YA,88.56,Bye\n11,5,Where Quarterbacks Go to Die,121.22,Played\n11,6,Sixty-Niners,101.54,Played\n11,14,Drake Maye,142.1,Played\n11,2,Wet Dawgs,119.26,Played\n12,15,Chris Hart Attack,140.84,Played\n12,3,Very Polite Boys,141.84,Played\n12,10,Daddy Fat Sacks,112.3,Played\n12,13,Noah's Gold,153.36,Played\n12,7,East Palestine's Most Wanted,106.16,Bye\n12,1,Bakers Bad Boys,69.62,Played\n12,9,Sean's Hart,191.86,Played\n12,11,CeeDeez Nuts,155.4,Played\n12,12,I\u2019ll OKLA-OWN-YA,142.9,Played\n12,5,Where Quarterbacks Go to Die,164.96,Played\n12,6,Sixty-Niners,109.8,Played\n12,14,Drake Maye,121.4,Played\n12,2,Wet Dawgs,99.72,Played\n13,15,Chris Hart Attack,106.66,Played\n13,3,Very Polite Boys,124.84,Played\n13,10,Daddy Fat Sacks,106.44,Played\n13,13,Noah's Gold,113.16,Bye\n13,7,East Palestine's Most Wanted,117.44,Played\n13,1,Bakers Bad Boys,135.36,Played\n13,9,Sean's Hart,144.54,Played\n13,11,CeeDeez Nuts,128.28,Played\n13,12,I\u2019ll OKLA-OWN-YA,124.3,Played\n13,5,Where Quarterbacks Go to Die,72.92,Played\n13,6,Sixty-Niners,71.66,Played\n13,14,Drake Maye,135.08,Played\n13,2,Wet Dawgs,135.48,Played\n14,15,Chris Hart Attack,140.94,Played\n14,3,Very Polite Boys,139.42,Played\n14,10,Daddy Fat Sacks,116.9,Played\n14,13,Noah's Gold,166.8,Played\n14,7,East Palestine's Most Wanted,134.74,Played\n14,1,Bakers Bad Boys,124.24,Played\n14,9,Sean's Hart,133.02,Played\n14,11,CeeDeez Nuts,165.88,Bye\n14,12,I\u2019ll OKLA-OWN-YA,117.56,Played\n14,5,Where Quarterbacks Go to Die,87.36,Played\n14,6,Sixty-Niners,123.18,Played\n14,14,Drake Maye,91.88,Played\n14,2,Wet Dawgs,137.22,Played\n", "./data/actual_standings.csv": "Team ID,Team Name,Wins,Losses,Points For,Points Against\n15,Chris Hart Attack,7,6,1762.44,1659.04\n3,Very Polite Boys,7,7,1854.26,1825.36\n10,Daddy Fat Sacks,7,6,1619.54,1689.58\n13,Noah's Gold,5,7,1579.86,1694.58\n7,East Palestine's Most Wanted,7,6,1560.60,1634.00\n1,Bakers Bad Boys,3,10,1493.84,1719.96\n9,Sean's Hart,10,3,1933.72,1580.14\n11,CeeDeez Nuts,8,4,1778.58,1626.66\n12,I\u2019ll OKLA-OWN-YA,5,8,1593.12,1597.76\n5,Where Quarterbacks Go to Die,5,8,1485.82,1626.62\n6,Sixty-Niners,5,8,1385.10,1626.24\n14,Drake Maye,6,7,1640.20,1723.68\n2,Wet Dawgs,9,4,1753.26,1436.72\n"};
+const fetch = async path => ({ok: path in localCsv, status: 404, text: async () => localCsv[path]});
+// DATA LOADING — update the CSVs in data/ to refresh the league snapshot.
+function parseCSV(text) {
+  const records = []; let row = [], field = '', quoted = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { field += '"'; i++; } else if (c === '"') quoted = false; else field += c; }
+    else if (c === '"' && field === '') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); if (row.some(v => v.trim())) records.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (quoted) throw Error('CSV contains an unclosed quote.');
+  row.push(field); if (row.some(v => v.trim())) records.push(row);
+  const headers = records.shift()?.map(v => v.trim());
+  if (!headers) throw Error('CSV is empty.');
+  return records.map((values, i) => { if (values.length !== headers.length) throw Error('CSV row '+(i+2)+' has the wrong number of columns.'); return Object.fromEntries(headers.map((key,j)=>[key,values[j].trim()])); });
+}
+async function loadDashboardData() {
+  async function read(path, headers) {
+    const response = await fetch(path, {cache:'no-store'});
+    if (!response.ok) throw Error(path+' returned HTTP '+response.status);
+    const records = parseCSV(await response.text());
+    if (!records.length || headers.some(key => !(key in records[0]))) throw Error(path+' is empty or missing required columns: '+headers.join(', '));
+    return records;
+  }
+  const [scores, standings] = await Promise.all([
+    read('./data/every_team_weekly_scores.csv',['Week','Team ID','Team Name','Score','Status']),
+    read('./data/actual_standings.csv',['Team ID','Team Name','Wins','Losses','Points For','Points Against'])
+  ]);
+  function number(value, label, integer=false) { if (value==='' || !Number.isFinite(Number(value)) || (integer && (!Number.isInteger(Number(value)) || Number(value)<0))) throw Error('Invalid '+label+': '+value); return Number(value); }
+  const seen = new Set();
+  const rows = scores.filter(r => r['Team Name'] && r.Score !== '').map(r => {
+    const row = {week:number(r.Week,'week',true),id:number(r['Team ID'],'team ID',true),team:r['Team Name'],score:number(r.Score,'score'),status:r.Status};
+    if (!row.week || !['Played','Bye'].includes(row.status)) throw Error('Invalid week or status for '+row.team);
+    const key=row.week+':'+row.id;if(seen.has(key))throw Error('Duplicate team/week: '+key);seen.add(key);return row;
+  });
+  if (!rows.length) throw Error('No valid scores found.');
+  const actual = {}, ids = new Map();
+  for (const r of standings) { const id=number(r['Team ID'],'team ID',true); if(ids.has(id))throw Error('Duplicate standings team ID '+id);ids.set(id,r['Team Name']); actual[r['Team Name']]={w:number(r.Wins,'wins',true),l:number(r.Losses,'losses',true),pf:number(r['Points For'],'points for'),pa:number(r['Points Against'],'points against')}; }
+  for(const r of rows)if(ids.get(r.id)!==r.team)throw Error('Team ID/name does not match standings: '+r.team);
+  const teams=[...new Set(rows.map(r=>r.team))],weeks=[...new Set(rows.map(r=>r.week))];
+  for(const week of weeks)for(const team of teams)if(!rows.some(r=>r.week===week&&r.team===team))throw Error('Missing score/status for '+team+' in week '+week+'. Include a Bye row when applicable.');
+  return {rows,actual};
+}
+
+
+async function startDashboard(){
+
+const DATA=await loadDashboardData(),rows=DATA.rows,actual=DATA.actual,teams=[...new Set(rows.map(r=>r.team))].sort(),weeks=[...new Set(rows.map(r=>r.week))].sort((a,b)=>a-b);let include=true,sortKey="actual",sortDir="desc";
+
+// Compact labels are visual only; full names remain available to screen readers.
+const mobileLabels={1:['Bakers Bad Boys','BBB'],2:['Wet Dawgs','WD'],3:['Very Polite Boys','VPB'],5:['Where QBs Go to Die','WQB'],6:['Sixty-Niners','69'],7:['East Palestine','EPM'],9:["Sean’s Hart",'SH'],10:['Daddy Fat Sacks','DFS'],11:['CeeDeez Nuts','CDN'],12:['OKLA-OWN-YA','OKL'],13:["Noah’s Gold",'NG'],14:['Drake Maye','DM'],15:['Chris Hart Attack','CHA']};
+function matrixName(team,heading=false){const id=rows.find(r=>r.team===team).id,labels=mobileLabels[id]||[team,team.split(/\s+/).map(w=>w[0]).join('').slice(0,4)];return '<span class="matrix-desktop">'+(heading?'':teamHelmet(team))+esc(team)+'</span><span class="matrix-mobile" aria-hidden="true">'+esc(labels[heading?1:0])+'</span>';}
+
+
+// Team helmet colors: [shell, stripe]. Edit these pairs to customize each team.
+const helmetColors={1:['#70dfaa','#173c40'],2:['#ffbd46','#4b224d'],3:['#eeeaf9','#8244cc'],5:['#ff779d','#23234c'],6:['#e9c55b','#b43240'],7:['#ff883b','#202543'],9:['#62d7fa','#f5f7ff'],10:['#bd8dff','#ffe06b'],11:['#eeeef8','#357fe6'],12:['#c93448','#f9eee0'],13:['#efc44b','#5e3996'],14:['#274d9f','#ff7067'],15:['#ee604e','#fff4e5']};
+function teamHelmet(team){const id=rows.find(r=>r.team===team).id,[shell,stripe]=helmetColors[id]||['#819be0','#ffe46b'];return `<svg class="team-helmet" viewBox="0 0 24 22" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="#050d30" d="M5 1h11v2h4v3h2v10h-5v5H7v-3H3V6h2z"/><path fill="${shell}" d="M6 3h10v2h3v3h1v6h-6v5H8v-3H5V7h1z"/><path fill="${stripe}" d="M10 3h3v11h-3z"/><path fill="#fff" opacity=".6" d="M6 6h3v2H6z"/><path fill="#081441" d="M16 10h5v6h-5v-3h-2v-3z"/><path fill="#c6d7f5" d="M19 14h2v3h3v2h-3v3h-6v-2h4v-2h-4v-2h4z"/></svg>`;}
+
+const sortColumns=[["team","Team"],["actual","Actual W–L"],["all","All-play W–L"],["points","Points for"],["average","Avg / week"],["against","Points against"],["luck","Schedule luck"]];
+function changeSort(key){sortDir=sortKey===key?(sortDir==="asc"?"desc":"asc"):(key==="team"?"asc":"desc");sortKey=key;render();}
+// Expected wins sum the weekly chances against the other non-bye teams.
+function scheduleLuck(team) {
+  let expected = 0;
+  for (const row of rows.filter(r => r.team === team && r.status === 'Played')) {
+    const opponents = rows.filter(r => r.week === row.week && r.team !== team && r.status === 'Played');
+    if (opponents.length) {
+      expected += opponents.reduce((wins, opponent) =>
+        wins + (row.score > opponent.score ? 1 : row.score === opponent.score ? 0.5 : 0), 0
+      ) / opponents.length;
+    }
+  }
+  return actual[team].w - expected;
+}
+function sortValue(t,all){return sortKey==="team"?t:sortKey==="actual"?rate([actual[t].w,actual[t].l,0]):sortKey==="all"?rate(all.records[t]):sortKey==="average"?all.points[t]/all.pool.filter(r=>r.team===t).length:sortKey==="against"?actual[t].pa:sortKey==="luck"?scheduleLuck(t):all.points[t];}
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),rec=r=>r[0]+'–'+r[1]+(r[2]?'–'+r[2]:''),rate=r=>(r[0]+r[2]*.5)/(r.reduce((a,b)=>a+b,0)||1);
+function compute(s){const pool=rows.filter(r=>(include||r.status==='Played')&&(s==='season'||r.week===+s)),records=Object.fromEntries(teams.map(t=>[t,[0,0,0]])),pairs=Object.fromEntries(teams.map(t=>[t,Object.fromEntries(teams.map(o=>[o,[0,0,0]]))])),points=Object.fromEntries(teams.map(t=>[t,0]));for(const a of pool){points[a.team]+=a.score;for(const b of pool){if(a.week!==b.week||a.team===b.team)continue;const k=a.score>b.score?0:a.score<b.score?1:2;records[a.team][k]++;pairs[a.team][b.team][k]++}}return{pool,records,pairs,points}}
+function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function orderedTeams(all){return [...teams].sort((a,b)=>{const av=sortValue(a,all),bv=sortValue(b,all),d=sortKey==="team"?av.localeCompare(bv):av-bv;return (sortDir==="asc"?d:-d)||all.points[b]-all.points[a]||a.localeCompare(b)});}
+let matrixAscending = false;
+function matrixOrder(view) {
+  const direction = matrixAscending ? 1 : -1;
+  return [...teams].sort((a,b) => direction * (rate(view.records[a]) - rate(view.records[b]))
+    || view.points[b] - view.points[a] || a.localeCompare(b));
+}
+function render(){const all=compute('season'),s=$('week').value,v=compute(s),season=s==='season';$('with').setAttribute('aria-pressed',include);$('without').setAttribute('aria-pressed',!include);$('mode').textContent=include?'Bye scores count in points and all-play.':'Bye scores excluded from points and all-play.';
+const ranked=orderedTeams(all),matrixTeams=matrixOrder(v),leader=[...teams].sort((a,b)=>rate(all.records[b])-rate(all.records[a])||all.points[b]-all.points[a])[0],top=[...teams].sort((a,b)=>all.points[b]-all.points[a])[0];
+$('cards').innerHTML=`<div class="card"><small>THE TEAM TO BEAT</small><strong>${esc(leader)}</strong><small>${rec(all.records[leader])} · ${(rate(all.records[leader])*100).toFixed(1)}% win rate</small></div><div class="card"><small>THE POINTS DEPARTMENT</small><strong>${esc(top)}</strong><small>${fmt(all.points[top])} points ${include?'including':'excluding'} byes</small></div><div class="card"><small>FROM THE PRESS BOX</small><strong>${teams.length} teams · ${weeks.length} weeks</strong><small>${all.pool.length} eligible scores · opponent counts depend on weekly eligibility</small></div>`;
+$('standNote').textContent=`Season totals · Points ${include?'include':'exclude'} byes · Actual records and schedule luck exclude byes`;
+$('standings').innerHTML='<thead><tr>'+sortColumns.map(([key,label])=>`<th scope="col" aria-sort="${sortKey===key?(sortDir==='asc'?'ascending':'descending'):'none'}"><button type="button" data-sort="${key}" title="Sort by ${label}${key==='actual'||key==='all'?' (win rate)':''}">${label} <span aria-hidden="true">${sortKey===key?(sortDir==='asc'?'↑':'↓'):'↕'}</span></button></th>`).join('')+'</tr></thead><tbody>'+ranked.map((t,i)=>`<tr><td><span class="rank">${i+1}</span><span class="team-name">${teamHelmet(t)}<span>${esc(t)}</span></span></td><td>${actual[t].w}–${actual[t].l}</td><td>${rec(all.records[t])}</td><td>${fmt(all.points[t])}</td><td>${fmt(all.points[t]/all.pool.filter(r=>r.team===t).length)}</td><td>${fmt(actual[t].pa)}</td><td>${scheduleLuck(t)>0?"+":""}${scheduleLuck(t).toFixed(2)} wins</td></tr>`).join('')+'</tbody>';
+document.querySelectorAll('[data-sort]').forEach(button=>{button.onclick=()=>{changeSort(button.dataset.sort);document.querySelector('[data-sort="'+sortKey+'"]').focus({preventScroll:true});}});
+$('matrixDirection').textContent=matrixAscending?'All-play record ↑':'All-play record ↓';
+$('title').textContent=season?'Season cumulative all-play':`Week ${s} · All-play matrix`;
+$('matrix').className='matrix'+(season?' season-matrix':'');
+$('matrix').innerHTML='<thead><tr><th scope="col">Team / '+(season?'season points':'weekly score')+'</th><th scope="col" class="total-heading">All-play<br>total</th>'+matrixTeams.map((t,i)=>`<th scope="col" title="${esc(t)}" aria-label="${esc(t)}">${matrixName(t,true)}<small>${season?fmt(v.points[t])+' pts':fmt(rows.find(r=>r.team===t&&r.week===+s).score)+' pts'+(rows.find(r=>r.team===t&&r.week===+s).status==='Bye'?' · BYE':'')}</small></th>`).join('')+'</tr></thead><tbody>'+matrixTeams.map((t,i)=>{const raw=rows.find(r=>r.week===+s&&r.team===t),bye=raw?.status==='Bye';return `<tr><td><span class="rank">${String(i+1).padStart(2,'0')}</span>${matrixName(t)}<small>${season?fmt(v.points[t])+' pts':fmt(raw.score)+' pts'+(bye?' · BYE'+(!include?' · excluded':''):'')}</small></td><td class="total">${!season&&bye&&!include?'—':rec(v.records[t])}</td>`+matrixTeams.map((o,j)=>{const r=v.pairs[t][o],n=r.reduce((a,b)=>a+b,0),cls=!n?'muted':r[0]>r[1]?'win':r[0]<r[1]?'loss':'tie',label=!n?'—':season?rec(r):r[0]?'W':r[1]?'L':'T';return `<td class="${cls}" ${n?`tabindex="0" role="button" data-a="${i}" data-b="${j}" aria-label="${esc(t)} versus ${esc(o)}: ${label}"`:''}>${label}</td>`}).join('')+'</tr>'}).join('')+'</tbody>';
+renderTeam(v,s);$('detail').textContent='';document.querySelectorAll('[data-a]').forEach(cell=>{const show=()=>{const a=matrixTeams[+cell.dataset.a],b=matrixTeams[+cell.dataset.b];$('detail').textContent=season?`${a} vs ${b}: ${rec(v.pairs[a][b])} across eligible weeks.`:`${a} (${fmt(rows.find(r=>r.team===a&&r.week===+s).score)}) vs ${b} (${fmt(rows.find(r=>r.team===b&&r.week===+s).score)}): ${cell.textContent}`};cell.onclick=show;cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}}});try{history.replaceState(null,'','#'+new URLSearchParams({week:s,byes:include?'with':'without',sort:sortKey,dir:sortDir}))}catch{}}
+
+let compactView=typeof matchMedia==='function'?matchMedia('(max-width:650px)').matches:false;
+function updateView(){ $('teamResults').hidden=!compactView;$('fullMatrix').hidden=compactView;$('teamPickerLabel').hidden=!compactView;$('teamView').setAttribute('aria-pressed',compactView);$('matrixView').setAttribute('aria-pressed',!compactView); }
+function renderTeam(v,s){const t=$('teamPicker').value||teams[0],season=s==='season',raw=rows.find(r=>r.team===t&&r.week===+s),excluded=!season&&!include&&raw.status==='Bye';$('teamResults').innerHTML=`<div class="team-summary"><div><h3 class="team-name">${teamHelmet(t)}<span>${esc(t)}</span></h3><small>${season?fmt(v.points[t])+' season points':fmt(raw.score)+' points'+(raw.status==='Bye'?' · BYE':'')}${excluded?' · excluded from all-play':''}</small></div><div><strong>${excluded?'—':rec(v.records[t])}</strong><div class="note">ALL-PLAY TOTAL</div></div></div>`+teams.filter(o=>o!==t).map(o=>{const r=v.pairs[t][o],n=r.reduce((a,b)=>a+b,0),opp=rows.find(r=>r.team===o&&r.week===+s),cls=!n?'muted':r[0]>r[1]?'win':r[0]<r[1]?'loss':'tie',label=!n?'—':season?rec(r):r[0]?'W':r[1]?'L':'T';return `<div class="opponent"><span class="team-name">${teamHelmet(o)}<span>${esc(o)}</span>${!season&&opp.status==='Bye'?'<small> · BYE</small>':''}</span><small>${fmt(season?v.points[o]:opp.score)} pts</small><span class="result ${cls}">${label}</span></div>`}).join('');updateView();}
+$('teamPicker').innerHTML=teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');$('teamPicker').value=teams.includes("Sean's Hart")?"Sean's Hart":teams[0];$('teamPicker').onchange=()=>renderTeam(compute($('week').value),$('week').value);$('teamView').onclick=()=>{compactView=true;updateView()};$('matrixView').onclick=()=>{compactView=false;updateView()};
+
+document.getElementById('loadStatus').textContent='';document.getElementById('dashboard').hidden=false;document.getElementById('editionRange').textContent='2026 SEASON · WEEKS '+weeks[0]+'–'+weeks.at(-1);
+const params=new URLSearchParams(location.hash.slice(1));include=params.get('byes')!=='without';$('week').innerHTML=weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('')+'<option value="season">Season cumulative</option>';$('week').value=weeks.map(String).concat('season').includes(params.get('week'))?params.get('week'):String(weeks.at(-1));if(sortColumns.some(([key])=>key===params.get('sort')))sortKey=params.get('sort');sortDir=['asc','desc'].includes(params.get('dir'))?params.get('dir'):(sortKey==='team'?'asc':'desc');$('with').onclick=()=>{include=true;render()};$('without').onclick=()=>{include=false;render()};$('week').onchange=render;
+$('matrixDirection').onclick=()=>{matrixAscending=!matrixAscending;render()};
+$('csv').onclick=()=>{const s=$('week').value,v=compute(s),order=matrixOrder(v),q=x=>'"'+String(x).replace(/"/g,'""')+'"',header=['Team',s==='season'?'Season points':'Weekly score','Status','All-play W-L-T',...order],lines=order.map(t=>{const raw=rows.find(r=>r.team===t&&r.week===+s);return[t,s==='season'?v.points[t]:raw.score,s==='season'?'':raw.status,rec(v.records[t]),...order.map(o=>{const r=v.pairs[t][o];return r.reduce((a,b)=>a+b,0)?s==='season'?rec(r):r[0]?'W':r[1]?'L':'T':'—'})].map(q).join(',')});download('\ufeff'+[header.map(q).join(','),...lines].join('\r\n'),`all-play-${s}-${include?'with':'without'}-byes.csv`,'text/csv;charset=utf-8')};render();
+
+}
+startDashboard().catch(error=>{document.getElementById('loadStatus').textContent='Could not load league data: '+error.message+' Preview this folder with VS Code Live Preview or use the GitHub Pages URL; opening index.html directly cannot load CSV files.';});
+</script>
+</body></html>
